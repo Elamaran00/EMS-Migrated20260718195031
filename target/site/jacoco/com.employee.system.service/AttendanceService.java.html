@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AttendanceService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.service</a> &gt; <span class="el_source">AttendanceService.java</span></div><h1>AttendanceService.java</h1><pre class="source lang-java linenums">package com.employee.system.service;
+
+import com.employee.system.dto.AttendanceDTO;
+import com.employee.system.entity.Attendance;
+import com.employee.system.entity.Employee;
+import com.employee.system.repository.AttendanceRepository;
+import com.employee.system.repository.EmployeeRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class AttendanceService {
+    
+    private final AttendanceRepository attendanceRepository;
+    private final EmployeeRepository employeeRepository;
+    
+    // Mark Attendance
+    public AttendanceDTO markAttendance(AttendanceDTO attendanceDTO) {
+<span class="nc" id="L26">        Employee employee = employeeRepository.findById(attendanceDTO.getEmployeeId())</span>
+<span class="nc" id="L27">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + attendanceDTO.getEmployeeId()));</span>
+        
+<span class="nc" id="L29">        Attendance attendance = new Attendance();</span>
+<span class="nc" id="L30">        attendance.setEmployee(employee);</span>
+<span class="nc" id="L31">        attendance.setAttendanceDate(attendanceDTO.getAttendanceDate());</span>
+<span class="nc" id="L32">        attendance.setStatus(attendanceDTO.getStatus());</span>
+<span class="nc" id="L33">        attendance.setCheckInTime(attendanceDTO.getCheckInTime());</span>
+<span class="nc" id="L34">        attendance.setCheckOutTime(attendanceDTO.getCheckOutTime());</span>
+<span class="nc" id="L35">        attendance.setRemarks(attendanceDTO.getRemarks());</span>
+        
+<span class="nc" id="L37">        Attendance savedAttendance = attendanceRepository.save(attendance);</span>
+<span class="nc" id="L38">        return convertToDTO(savedAttendance);</span>
+    }
+    
+    // Get Attendance by ID
+    public AttendanceDTO getAttendanceById(Long id) {
+<span class="nc" id="L43">        Attendance attendance = attendanceRepository.findById(id)</span>
+<span class="nc" id="L44">            .orElseThrow(() -&gt; new RuntimeException(&quot;Attendance not found with id: &quot; + id));</span>
+<span class="nc" id="L45">        return convertToDTO(attendance);</span>
+    }
+    
+    // Get Attendance for Employee on specific date
+    public AttendanceDTO getAttendanceByEmployeeAndDate(Long employeeId, LocalDate date) {
+<span class="nc" id="L50">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L51">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L53">        Attendance attendance = attendanceRepository.findByEmployeeAndAttendanceDate(employee, date)</span>
+<span class="nc" id="L54">            .orElseThrow(() -&gt; new RuntimeException(&quot;Attendance not found for employee on date: &quot; + date));</span>
+<span class="nc" id="L55">        return convertToDTO(attendance);</span>
+    }
+    
+    // Get All Attendance Records for Employee
+    public List&lt;AttendanceDTO&gt; getAttendanceByEmployee(Long employeeId) {
+<span class="nc" id="L60">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L61">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L63">        return attendanceRepository.findByEmployee(employee)</span>
+<span class="nc" id="L64">            .stream()</span>
+<span class="nc" id="L65">            .map(this::convertToDTO)</span>
+<span class="nc" id="L66">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get Attendance Records for Date Range
+    public List&lt;AttendanceDTO&gt; getAttendanceByDateRange(Long employeeId, LocalDate startDate, LocalDate endDate) {
+<span class="nc" id="L71">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L72">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L74">        return attendanceRepository.findByEmployeeAndAttendanceDateBetween(employee, startDate, endDate)</span>
+<span class="nc" id="L75">            .stream()</span>
+<span class="nc" id="L76">            .map(this::convertToDTO)</span>
+<span class="nc" id="L77">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get All Attendance Records for Date Range (all employees)
+    public List&lt;AttendanceDTO&gt; getAllAttendanceByDateRange(LocalDate startDate, LocalDate endDate) {
+<span class="nc" id="L82">        return attendanceRepository.findByAttendanceDateBetween(startDate, endDate)</span>
+<span class="nc" id="L83">            .stream()</span>
+<span class="nc" id="L84">            .map(this::convertToDTO)</span>
+<span class="nc" id="L85">            .collect(Collectors.toList());</span>
+    }
+    
+    // Update Attendance
+    public AttendanceDTO updateAttendance(Long id, AttendanceDTO attendanceDTO) {
+<span class="nc" id="L90">        Attendance attendance = attendanceRepository.findById(id)</span>
+<span class="nc" id="L91">            .orElseThrow(() -&gt; new RuntimeException(&quot;Attendance not found with id: &quot; + id));</span>
+        
+<span class="nc" id="L93">        attendance.setStatus(attendanceDTO.getStatus());</span>
+<span class="nc" id="L94">        attendance.setCheckInTime(attendanceDTO.getCheckInTime());</span>
+<span class="nc" id="L95">        attendance.setCheckOutTime(attendanceDTO.getCheckOutTime());</span>
+<span class="nc" id="L96">        attendance.setRemarks(attendanceDTO.getRemarks());</span>
+        
+<span class="nc" id="L98">        Attendance updatedAttendance = attendanceRepository.save(attendance);</span>
+<span class="nc" id="L99">        return convertToDTO(updatedAttendance);</span>
+    }
+    
+    // Delete Attendance
+    public void deleteAttendance(Long id) {
+<span class="nc" id="L104">        Attendance attendance = attendanceRepository.findById(id)</span>
+<span class="nc" id="L105">            .orElseThrow(() -&gt; new RuntimeException(&quot;Attendance not found with id: &quot; + id));</span>
+<span class="nc" id="L106">        attendanceRepository.delete(attendance);</span>
+<span class="nc" id="L107">    }</span>
+    
+    // Get Attendance Summary for Employee
+    public AttendanceSummary getAttendanceSummary(Long employeeId, LocalDate startDate, LocalDate endDate) {
+<span class="nc" id="L111">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L112">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L114">        long presentDays = attendanceRepository.countPresentDays(employee, startDate, endDate);</span>
+<span class="nc" id="L115">        long absentDays = attendanceRepository.countAbsentDays(employee, startDate, endDate);</span>
+        
+<span class="nc" id="L117">        List&lt;Attendance&gt; attendanceList = attendanceRepository.findByEmployeeAndAttendanceDateBetween(employee, startDate, endDate);</span>
+        
+<span class="nc" id="L119">        return AttendanceSummary.builder()</span>
+<span class="nc" id="L120">            .employeeId(employeeId)</span>
+<span class="nc" id="L121">            .totalDays(attendanceList.size())</span>
+<span class="nc" id="L122">            .presentDays(presentDays)</span>
+<span class="nc" id="L123">            .absentDays(absentDays)</span>
+<span class="nc" id="L124">            .lateDays(attendanceList.stream().filter(a -&gt; &quot;LATE&quot;.equals(a.getStatus())).count())</span>
+<span class="nc" id="L125">            .halfDays(attendanceList.stream().filter(a -&gt; &quot;HALF_DAY&quot;.equals(a.getStatus())).count())</span>
+<span class="nc" id="L126">            .leaveDays(attendanceList.stream().filter(a -&gt; &quot;ON_LEAVE&quot;.equals(a.getStatus())).count())</span>
+<span class="nc" id="L127">            .build();</span>
+    }
+    
+    // Helper method to convert Entity to DTO
+    private AttendanceDTO convertToDTO(Attendance attendance) {
+<span class="nc" id="L132">        AttendanceDTO dto = new AttendanceDTO();</span>
+<span class="nc" id="L133">        dto.setId(attendance.getId());</span>
+<span class="nc" id="L134">        dto.setEmployeeId(attendance.getEmployee().getId());</span>
+<span class="nc" id="L135">        dto.setEmployeeName(attendance.getEmployee().getFirstName() + &quot; &quot; + attendance.getEmployee().getLastName());</span>
+<span class="nc" id="L136">        dto.setAttendanceDate(attendance.getAttendanceDate());</span>
+<span class="nc" id="L137">        dto.setStatus(attendance.getStatus());</span>
+<span class="nc" id="L138">        dto.setCheckInTime(attendance.getCheckInTime());</span>
+<span class="nc" id="L139">        dto.setCheckOutTime(attendance.getCheckOutTime());</span>
+<span class="nc" id="L140">        dto.setRemarks(attendance.getRemarks());</span>
+<span class="nc" id="L141">        dto.setCreatedAt(attendance.getCreatedAt());</span>
+<span class="nc" id="L142">        dto.setUpdatedAt(attendance.getUpdatedAt());</span>
+<span class="nc" id="L143">        return dto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

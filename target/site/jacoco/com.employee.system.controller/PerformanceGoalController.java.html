@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PerformanceGoalController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.controller</a> &gt; <span class="el_source">PerformanceGoalController.java</span></div><h1>PerformanceGoalController.java</h1><pre class="source lang-java linenums">package com.employee.system.controller;
+
+import com.employee.system.dto.PerformanceGoalDTO;
+import com.employee.system.service.PerformanceGoalService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/performance-goals&quot;)
+@RequiredArgsConstructor
+@CrossOrigin(origins = &quot;*&quot;)
+public class PerformanceGoalController {
+    
+    private final PerformanceGoalService goalService;
+    
+    @PostMapping
+    public ResponseEntity&lt;PerformanceGoalDTO&gt; createGoal(@RequestBody PerformanceGoalDTO goalDTO) {
+<span class="nc" id="L22">        PerformanceGoalDTO createdGoal = goalService.createGoal(goalDTO);</span>
+<span class="nc" id="L23">        return ResponseEntity.status(HttpStatus.CREATED).body(createdGoal);</span>
+    }
+    
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;PerformanceGoalDTO&gt; getGoalById(@PathVariable Long id) {
+<span class="nc" id="L28">        PerformanceGoalDTO goal = goalService.getGoalById(id);</span>
+<span class="nc" id="L29">        return ResponseEntity.ok(goal);</span>
+    }
+    
+    @GetMapping(&quot;/employee/{employeeId}&quot;)
+    public ResponseEntity&lt;List&lt;PerformanceGoalDTO&gt;&gt; getGoalsByEmployee(@PathVariable Long employeeId) {
+<span class="nc" id="L34">        List&lt;PerformanceGoalDTO&gt; goals = goalService.getGoalsByEmployee(employeeId);</span>
+<span class="nc" id="L35">        return ResponseEntity.ok(goals);</span>
+    }
+    
+    @GetMapping
+    public ResponseEntity&lt;List&lt;PerformanceGoalDTO&gt;&gt; getAllGoals() {
+<span class="nc" id="L40">        List&lt;PerformanceGoalDTO&gt; goals = goalService.getActiveGoals();</span>
+<span class="nc" id="L41">        return ResponseEntity.ok(goals);</span>
+    }
+    
+    @GetMapping(&quot;/status/{status}&quot;)
+    public ResponseEntity&lt;List&lt;PerformanceGoalDTO&gt;&gt; getGoalsByStatus(@PathVariable String status) {
+<span class="nc" id="L46">        List&lt;PerformanceGoalDTO&gt; goals = goalService.getGoalsByStatus(status);</span>
+<span class="nc" id="L47">        return ResponseEntity.ok(goals);</span>
+    }
+    
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;PerformanceGoalDTO&gt; updateGoal(@PathVariable Long id, @RequestBody PerformanceGoalDTO goalDTO) {
+<span class="nc" id="L52">        PerformanceGoalDTO updatedGoal = goalService.updateGoal(id, goalDTO);</span>
+<span class="nc" id="L53">        return ResponseEntity.ok(updatedGoal);</span>
+    }
+    
+    @PatchMapping(&quot;/{id}/progress&quot;)
+    public ResponseEntity&lt;PerformanceGoalDTO&gt; updateGoalProgress(
+        @PathVariable Long id,
+        @RequestParam Integer progressPercentage
+    ) {
+<span class="nc" id="L61">        PerformanceGoalDTO updatedGoal = goalService.updateGoalProgress(id, progressPercentage);</span>
+<span class="nc" id="L62">        return ResponseEntity.ok(updatedGoal);</span>
+    }
+    
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteGoal(@PathVariable Long id) {
+<span class="nc" id="L67">        goalService.deleteGoal(id);</span>
+<span class="nc" id="L68">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

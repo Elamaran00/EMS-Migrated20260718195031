@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManagerFeedbackController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.controller</a> &gt; <span class="el_source">ManagerFeedbackController.java</span></div><h1>ManagerFeedbackController.java</h1><pre class="source lang-java linenums">package com.employee.system.controller;
+
+import com.employee.system.dto.ManagerFeedbackDTO;
+import com.employee.system.service.ManagerFeedbackService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/manager-feedback&quot;)
+@RequiredArgsConstructor
+@CrossOrigin(origins = &quot;*&quot;)
+public class ManagerFeedbackController {
+    
+    private final ManagerFeedbackService feedbackService;
+    
+    @PostMapping
+    public ResponseEntity&lt;ManagerFeedbackDTO&gt; provideFeedback(@RequestBody ManagerFeedbackDTO feedbackDTO) {
+<span class="nc" id="L22">        ManagerFeedbackDTO createdFeedback = feedbackService.provideFeedback(feedbackDTO);</span>
+<span class="nc" id="L23">        return ResponseEntity.status(HttpStatus.CREATED).body(createdFeedback);</span>
+    }
+    
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;ManagerFeedbackDTO&gt; getFeedbackById(@PathVariable Long id) {
+<span class="nc" id="L28">        ManagerFeedbackDTO feedback = feedbackService.getFeedbackById(id);</span>
+<span class="nc" id="L29">        return ResponseEntity.ok(feedback);</span>
+    }
+    
+    @GetMapping(&quot;/employee/{employeeId}&quot;)
+    public ResponseEntity&lt;List&lt;ManagerFeedbackDTO&gt;&gt; getFeedbackByEmployee(@PathVariable Long employeeId) {
+<span class="nc" id="L34">        List&lt;ManagerFeedbackDTO&gt; feedbackList = feedbackService.getFeedbackByEmployee(employeeId);</span>
+<span class="nc" id="L35">        return ResponseEntity.ok(feedbackList);</span>
+    }
+    
+    @GetMapping(&quot;/manager/{managerId}&quot;)
+    public ResponseEntity&lt;List&lt;ManagerFeedbackDTO&gt;&gt; getFeedbackByManager(@PathVariable Long managerId) {
+<span class="nc" id="L40">        List&lt;ManagerFeedbackDTO&gt; feedbackList = feedbackService.getFeedbackByManager(managerId);</span>
+<span class="nc" id="L41">        return ResponseEntity.ok(feedbackList);</span>
+    }
+    
+    @GetMapping(&quot;/type/{type}&quot;)
+    public ResponseEntity&lt;List&lt;ManagerFeedbackDTO&gt;&gt; getFeedbackByType(@PathVariable String type) {
+<span class="nc" id="L46">        List&lt;ManagerFeedbackDTO&gt; feedbackList = feedbackService.getFeedbackByType(type);</span>
+<span class="nc" id="L47">        return ResponseEntity.ok(feedbackList);</span>
+    }
+    
+    @GetMapping(&quot;/employee/{employeeId}/category/{category}&quot;)
+    public ResponseEntity&lt;List&lt;ManagerFeedbackDTO&gt;&gt; getFeedbackByCategory(
+        @PathVariable Long employeeId,
+        @PathVariable String category
+    ) {
+<span class="nc" id="L55">        List&lt;ManagerFeedbackDTO&gt; feedbackList = feedbackService.getFeedbackByCategory(employeeId, category);</span>
+<span class="nc" id="L56">        return ResponseEntity.ok(feedbackList);</span>
+    }
+    
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;ManagerFeedbackDTO&gt; updateFeedback(
+        @PathVariable Long id,
+        @RequestBody ManagerFeedbackDTO feedbackDTO
+    ) {
+<span class="nc" id="L64">        ManagerFeedbackDTO updatedFeedback = feedbackService.updateFeedback(id, feedbackDTO);</span>
+<span class="nc" id="L65">        return ResponseEntity.ok(updatedFeedback);</span>
+    }
+    
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteFeedback(@PathVariable Long id) {
+<span class="nc" id="L70">        feedbackService.deleteFeedback(id);</span>
+<span class="nc" id="L71">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LeaveRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.repository</a> &gt; <span class="el_source">LeaveRepository.java</span></div><h1>LeaveRepository.java</h1><pre class="source lang-java linenums">package com.employee.system.repository;
+
+import com.employee.system.entity.Leave;
+import com.employee.system.entity.Employee;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Repository
+public class LeaveRepository {
+
+<span class="nc" id="L14">    private static final Map&lt;Long, Leave&gt; leaves = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L15">    private static Long nextId = 1L;</span>
+
+<span class="nc" id="L17">    public LeaveRepository() {</span>
+<span class="nc" id="L18">        initializeDummyData();</span>
+<span class="nc" id="L19">    }</span>
+
+    private void initializeDummyData() {
+        // no-op initial data; leaves will be created via API
+<span class="nc" id="L23">    }</span>
+
+    public Leave save(Leave leave) {
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if (leave.getId() == null) {</span>
+<span class="nc" id="L27">            leave.setId(nextId++);</span>
+<span class="nc" id="L28">            leave.setCreatedAt(LocalDate.now());</span>
+        }
+<span class="nc" id="L30">        leave.setUpdatedAt(LocalDate.now());</span>
+<span class="nc" id="L31">        leaves.put(leave.getId(), leave);</span>
+<span class="nc" id="L32">        return leave;</span>
+    }
+
+    public Optional&lt;Leave&gt; findById(Long id) {
+<span class="nc" id="L36">        return Optional.ofNullable(leaves.get(id));</span>
+    }
+
+    public List&lt;Leave&gt; findByEmployee(Employee employee) {
+<span class="nc" id="L40">        return leaves.values().stream()</span>
+<span class="nc bnc" id="L41" title="All 4 branches missed.">            .filter(l -&gt; l.getEmployee() != null &amp;&amp; l.getEmployee().getId().equals(employee.getId()))</span>
+<span class="nc" id="L42">            .collect(Collectors.toList());</span>
+    }
+
+    public List&lt;Leave&gt; findByStatus(String status) {
+<span class="nc" id="L46">        return leaves.values().stream()</span>
+<span class="nc" id="L47">            .filter(l -&gt; status.equals(l.getStatus()))</span>
+<span class="nc" id="L48">            .collect(Collectors.toList());</span>
+    }
+
+    public List&lt;Leave&gt; findByEmployeeAndDateRange(Employee employee, LocalDate start, LocalDate end) {
+<span class="nc" id="L52">        return leaves.values().stream()</span>
+<span class="nc bnc" id="L53" title="All 4 branches missed.">            .filter(l -&gt; l.getEmployee() != null &amp;&amp; l.getEmployee().getId().equals(employee.getId())</span>
+<span class="nc bnc" id="L54" title="All 4 branches missed.">                &amp;&amp; !(l.getEndDate().isBefore(start) || l.getStartDate().isAfter(end)))</span>
+<span class="nc" id="L55">            .collect(Collectors.toList());</span>
+    }
+
+    public boolean hasOverlappingLeave(Employee employee, LocalDate start, LocalDate end) {
+<span class="nc" id="L59">        return leaves.values().stream()</span>
+<span class="nc bnc" id="L60" title="All 4 branches missed.">            .filter(l -&gt; l.getEmployee() != null &amp;&amp; l.getEmployee().getId().equals(employee.getId())</span>
+<span class="nc bnc" id="L61" title="All 4 branches missed.">                &amp;&amp; (&quot;PENDING&quot;.equals(l.getStatus()) || &quot;APPROVED&quot;.equals(l.getStatus())))</span>
+<span class="nc bnc" id="L62" title="All 4 branches missed.">            .anyMatch(l -&gt; !(l.getEndDate().isBefore(start) || l.getStartDate().isAfter(end)));</span>
+    }
+
+    public long countTakenDaysByTypeAndYear(Employee employee, String type, int year) {
+<span class="nc" id="L66">        return leaves.values().stream()</span>
+<span class="nc bnc" id="L67" title="All 4 branches missed.">            .filter(l -&gt; l.getEmployee() != null &amp;&amp; l.getEmployee().getId().equals(employee.getId())</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">                &amp;&amp; type.equals(l.getLeaveType())</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                &amp;&amp; l.getStartDate().getYear() == year)</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">            .mapToLong(l -&gt; l.getDays() != null ? l.getDays() : 0)</span>
+<span class="nc" id="L71">            .sum();</span>
+    }
+
+    public void delete(Leave leave) {
+<span class="nc" id="L75">        leaves.remove(leave.getId());</span>
+<span class="nc" id="L76">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

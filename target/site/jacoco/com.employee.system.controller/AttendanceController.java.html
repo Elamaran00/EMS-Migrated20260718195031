@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AttendanceController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.controller</a> &gt; <span class="el_source">AttendanceController.java</span></div><h1>AttendanceController.java</h1><pre class="source lang-java linenums">package com.employee.system.controller;
+
+import com.employee.system.dto.AttendanceDTO;
+import com.employee.system.service.AttendanceService;
+import com.employee.system.service.AttendanceSummary;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/attendance&quot;)
+@RequiredArgsConstructor
+@CrossOrigin(origins = &quot;*&quot;)
+public class AttendanceController {
+    
+    private final AttendanceService attendanceService;
+    
+    // Mark Attendance
+    @PostMapping
+    public ResponseEntity&lt;AttendanceDTO&gt; markAttendance(@RequestBody AttendanceDTO attendanceDTO) {
+<span class="nc" id="L26">        AttendanceDTO createdAttendance = attendanceService.markAttendance(attendanceDTO);</span>
+<span class="nc" id="L27">        return ResponseEntity.status(HttpStatus.CREATED).body(createdAttendance);</span>
+    }
+    
+    // Get Attendance by ID
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;AttendanceDTO&gt; getAttendanceById(@PathVariable Long id) {
+<span class="nc" id="L33">        AttendanceDTO attendance = attendanceService.getAttendanceById(id);</span>
+<span class="nc" id="L34">        return ResponseEntity.ok(attendance);</span>
+    }
+    
+    // Get Attendance for Employee on specific date
+    @GetMapping(&quot;/employee/{employeeId}/date&quot;)
+    public ResponseEntity&lt;AttendanceDTO&gt; getAttendanceByEmployeeAndDate(
+        @PathVariable Long employeeId,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+    ) {
+<span class="nc" id="L43">        AttendanceDTO attendance = attendanceService.getAttendanceByEmployeeAndDate(employeeId, date);</span>
+<span class="nc" id="L44">        return ResponseEntity.ok(attendance);</span>
+    }
+    
+    // Get All Attendance Records for Employee
+    @GetMapping(&quot;/employee/{employeeId}&quot;)
+    public ResponseEntity&lt;List&lt;AttendanceDTO&gt;&gt; getAttendanceByEmployee(@PathVariable Long employeeId) {
+<span class="nc" id="L50">        List&lt;AttendanceDTO&gt; attendanceList = attendanceService.getAttendanceByEmployee(employeeId);</span>
+<span class="nc" id="L51">        return ResponseEntity.ok(attendanceList);</span>
+    }
+    
+    // Get Attendance Records for Date Range for specific Employee
+    @GetMapping(&quot;/employee/{employeeId}/range&quot;)
+    public ResponseEntity&lt;List&lt;AttendanceDTO&gt;&gt; getAttendanceByDateRange(
+        @PathVariable Long employeeId,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+<span class="nc" id="L61">        List&lt;AttendanceDTO&gt; attendanceList = attendanceService.getAttendanceByDateRange(employeeId, startDate, endDate);</span>
+<span class="nc" id="L62">        return ResponseEntity.ok(attendanceList);</span>
+    }
+    
+    // Get All Attendance Records for Date Range (all employees)
+    @GetMapping(&quot;/range&quot;)
+    public ResponseEntity&lt;List&lt;AttendanceDTO&gt;&gt; getAllAttendanceByDateRange(
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+<span class="nc" id="L71">        List&lt;AttendanceDTO&gt; attendanceList = attendanceService.getAllAttendanceByDateRange(startDate, endDate);</span>
+<span class="nc" id="L72">        return ResponseEntity.ok(attendanceList);</span>
+    }
+    
+    // Update Attendance
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;AttendanceDTO&gt; updateAttendance(
+        @PathVariable Long id,
+        @RequestBody AttendanceDTO attendanceDTO
+    ) {
+<span class="nc" id="L81">        AttendanceDTO updatedAttendance = attendanceService.updateAttendance(id, attendanceDTO);</span>
+<span class="nc" id="L82">        return ResponseEntity.ok(updatedAttendance);</span>
+    }
+    
+    // Delete Attendance
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteAttendance(@PathVariable Long id) {
+<span class="nc" id="L88">        attendanceService.deleteAttendance(id);</span>
+<span class="nc" id="L89">        return ResponseEntity.noContent().build();</span>
+    }
+    
+    // Get Attendance Summary for Employee
+    @GetMapping(&quot;/employee/{employeeId}/summary&quot;)
+    public ResponseEntity&lt;AttendanceSummary&gt; getAttendanceSummary(
+        @PathVariable Long employeeId,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+<span class="nc" id="L99">        AttendanceSummary summary = attendanceService.getAttendanceSummary(employeeId, startDate, endDate);</span>
+<span class="nc" id="L100">        return ResponseEntity.ok(summary);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LeaveController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.controller</a> &gt; <span class="el_source">LeaveController.java</span></div><h1>LeaveController.java</h1><pre class="source lang-java linenums">package com.employee.system.controller;
+
+import com.employee.system.dto.LeaveBalanceDTO;
+import com.employee.system.dto.LeaveDTO;
+import com.employee.system.service.LeaveService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/leaves&quot;)
+@RequiredArgsConstructor
+@CrossOrigin(origins = &quot;*&quot;)
+public class LeaveController {
+
+    private final LeaveService leaveService;
+
+    @PostMapping
+    public ResponseEntity&lt;LeaveDTO&gt; applyLeave(@RequestBody LeaveDTO dto) {
+<span class="nc" id="L23">        LeaveDTO created = leaveService.applyLeave(dto);</span>
+<span class="nc" id="L24">        return ResponseEntity.status(HttpStatus.CREATED).body(created);</span>
+    }
+
+    @PutMapping(&quot;/{id}/approve&quot;)
+    public ResponseEntity&lt;LeaveDTO&gt; approveLeave(@PathVariable Long id, @RequestParam(defaultValue = &quot;true&quot;) boolean approve) {
+<span class="nc" id="L29">        LeaveDTO updated = leaveService.approveLeave(id, approve);</span>
+<span class="nc" id="L30">        return ResponseEntity.ok(updated);</span>
+    }
+
+    @GetMapping(&quot;/employee/{employeeId}&quot;)
+    public ResponseEntity&lt;List&lt;LeaveDTO&gt;&gt; getLeavesByEmployee(@PathVariable Long employeeId) {
+<span class="nc" id="L35">        return ResponseEntity.ok(leaveService.getLeavesByEmployee(employeeId));</span>
+    }
+
+    @GetMapping(&quot;/status/{status}&quot;)
+    public ResponseEntity&lt;List&lt;LeaveDTO&gt;&gt; getLeavesByStatus(@PathVariable String status) {
+<span class="nc" id="L40">        return ResponseEntity.ok(leaveService.getLeavesByStatus(status));</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;LeaveDTO&gt; getLeaveById(@PathVariable Long id) {
+<span class="nc" id="L45">        return ResponseEntity.ok(leaveService.getLeaveById(id));</span>
+    }
+
+    @GetMapping(&quot;/employee/{employeeId}/balance/{year}&quot;)
+    public ResponseEntity&lt;LeaveBalanceDTO&gt; getLeaveBalance(@PathVariable Long employeeId, @PathVariable int year) {
+<span class="nc" id="L50">        return ResponseEntity.ok(leaveService.getLeaveBalance(employeeId, year));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SelfAssessmentRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.repository</a> &gt; <span class="el_source">SelfAssessmentRepository.java</span></div><h1>SelfAssessmentRepository.java</h1><pre class="source lang-java linenums">package com.employee.system.repository;
+
+import com.employee.system.entity.Employee;
+import com.employee.system.entity.SelfAssessment;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Repository
+public class SelfAssessmentRepository {
+    
+<span class="nc" id="L14">    private static final Map&lt;Long, SelfAssessment&gt; assessments = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L15">    private static Long nextId = 1L;</span>
+    
+<span class="nc" id="L17">    public SelfAssessmentRepository() {</span>
+<span class="nc" id="L18">        initializeDummyData();</span>
+<span class="nc" id="L19">    }</span>
+    
+    private void initializeDummyData() {
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        if (assessments.isEmpty()) {</span>
+<span class="nc" id="L23">            Employee emp1 = new Employee(1L, &quot;EMP001&quot;, &quot;John&quot;, &quot;Doe&quot;, &quot;john.doe@company.com&quot;, &quot;9876543210&quot;,</span>
+<span class="nc" id="L24">                &quot;IT&quot;, &quot;Senior Developer&quot;, LocalDate.of(2020, 1, 15),</span>
+<span class="nc" id="L25">                &quot;ACTIVE&quot;, &quot;123 Main St&quot;, LocalDate.of(1990, 5, 20), &quot;MALE&quot;,</span>
+<span class="nc" id="L26">                LocalDate.now(), LocalDate.now());</span>
+            
+<span class="nc" id="L28">            assessments.put(1L, new SelfAssessment(</span>
+<span class="nc" id="L29">                1L, emp1, &quot;Q1 2024&quot;, LocalDate.of(2024, 4, 10),</span>
+<span class="nc" id="L30">                4, 5, 4, 4, 4,</span>
+                &quot;Completed microservices design, Mentored 2 junior developers&quot;,
+                &quot;Strong technical skills, Good problem solving, Reliable team member&quot;,
+                &quot;Need to improve public speaking, More involvement in strategic planning&quot;,
+                &quot;Become a tech lead in 2 years, Architect complex systems&quot;,
+                &quot;Advanced training in system design, Mentorship opportunity&quot;,
+<span class="nc" id="L36">                &quot;SUBMITTED&quot;, LocalDate.now(), LocalDate.now()</span>
+            ));
+            
+<span class="nc" id="L39">            nextId = 2L;</span>
+        }
+<span class="nc" id="L41">    }</span>
+    
+    public SelfAssessment save(SelfAssessment assessment) {
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (assessment.getId() == null) {</span>
+<span class="nc" id="L45">            assessment.setId(nextId++);</span>
+<span class="nc" id="L46">            assessment.setCreatedAt(LocalDate.now());</span>
+        }
+<span class="nc" id="L48">        assessment.setUpdatedAt(LocalDate.now());</span>
+<span class="nc" id="L49">        assessments.put(assessment.getId(), assessment);</span>
+<span class="nc" id="L50">        return assessment;</span>
+    }
+    
+    public Optional&lt;SelfAssessment&gt; findById(Long id) {
+<span class="nc" id="L54">        return Optional.ofNullable(assessments.get(id));</span>
+    }
+    
+    public List&lt;SelfAssessment&gt; findByEmployee(Employee employee) {
+<span class="nc" id="L58">        return assessments.values().stream()</span>
+<span class="nc" id="L59">            .filter(a -&gt; a.getEmployee().getId().equals(employee.getId()))</span>
+<span class="nc" id="L60">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;SelfAssessment&gt; findByStatus(String status) {
+<span class="nc" id="L64">        return assessments.values().stream()</span>
+<span class="nc" id="L65">            .filter(a -&gt; a.getStatus().equalsIgnoreCase(status))</span>
+<span class="nc" id="L66">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;SelfAssessment&gt; findByAssessmentPeriod(String period) {
+<span class="nc" id="L70">        return assessments.values().stream()</span>
+<span class="nc" id="L71">            .filter(a -&gt; a.getAssessmentPeriod().equalsIgnoreCase(period))</span>
+<span class="nc" id="L72">            .collect(Collectors.toList());</span>
+    }
+    
+    public Optional&lt;SelfAssessment&gt; findByEmployeeAndPeriod(Employee employee, String period) {
+<span class="nc" id="L76">        return assessments.values().stream()</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">            .filter(a -&gt; a.getEmployee().getId().equals(employee.getId()) &amp;&amp;</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                        a.getAssessmentPeriod().equalsIgnoreCase(period))</span>
+<span class="nc" id="L79">            .findFirst();</span>
+    }
+    
+    public List&lt;SelfAssessment&gt; findAll() {
+<span class="nc" id="L83">        return new ArrayList&lt;&gt;(assessments.values());</span>
+    }
+    
+    public void delete(SelfAssessment assessment) {
+<span class="nc" id="L87">        assessments.remove(assessment.getId());</span>
+<span class="nc" id="L88">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManagerFeedbackRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.repository</a> &gt; <span class="el_source">ManagerFeedbackRepository.java</span></div><h1>ManagerFeedbackRepository.java</h1><pre class="source lang-java linenums">package com.employee.system.repository;
+
+import com.employee.system.entity.Employee;
+import com.employee.system.entity.ManagerFeedback;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Repository
+public class ManagerFeedbackRepository {
+    
+<span class="nc" id="L14">    private static final Map&lt;Long, ManagerFeedback&gt; feedbacks = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L15">    private static Long nextId = 1L;</span>
+    
+<span class="nc" id="L17">    public ManagerFeedbackRepository() {</span>
+<span class="nc" id="L18">        initializeDummyData();</span>
+<span class="nc" id="L19">    }</span>
+    
+    private void initializeDummyData() {
+<span class="nc bnc" id="L22" title="All 2 branches missed.">        if (feedbacks.isEmpty()) {</span>
+<span class="nc" id="L23">            Employee emp1 = new Employee(1L, &quot;EMP001&quot;, &quot;John&quot;, &quot;Doe&quot;, &quot;john.doe@company.com&quot;, &quot;9876543210&quot;,</span>
+<span class="nc" id="L24">                &quot;IT&quot;, &quot;Senior Developer&quot;, LocalDate.of(2020, 1, 15),</span>
+<span class="nc" id="L25">                &quot;ACTIVE&quot;, &quot;123 Main St&quot;, LocalDate.of(1990, 5, 20), &quot;MALE&quot;,</span>
+<span class="nc" id="L26">                LocalDate.now(), LocalDate.now());</span>
+            
+<span class="nc" id="L28">            Employee manager = new Employee(2L, &quot;EMP002&quot;, &quot;Jane&quot;, &quot;Smith&quot;, &quot;jane.smith@company.com&quot;, &quot;9876543211&quot;,</span>
+<span class="nc" id="L29">                &quot;HR&quot;, &quot;HR Manager&quot;, LocalDate.of(2019, 3, 10),</span>
+<span class="nc" id="L30">                &quot;ACTIVE&quot;, &quot;456 Oak Ave&quot;, LocalDate.of(1988, 8, 15), &quot;FEMALE&quot;,</span>
+<span class="nc" id="L31">                LocalDate.now(), LocalDate.now());</span>
+            
+<span class="nc" id="L33">            feedbacks.put(1L, new ManagerFeedback(</span>
+<span class="nc" id="L34">                1L, emp1, manager, &quot;Formal&quot;, &quot;Performance&quot;,</span>
+                &quot;Excellent work on the microservices project. Your code quality and attention to detail is commendable.&quot;,
+<span class="nc" id="L36">                5, &quot;Continue leading code review sessions&quot;, LocalDate.of(2024, 5, 20),</span>
+<span class="nc" id="L37">                &quot;SHARED&quot;, LocalDate.now(), LocalDate.now()</span>
+            ));
+            
+<span class="nc" id="L40">            feedbacks.put(2L, new ManagerFeedback(</span>
+<span class="nc" id="L41">                2L, emp1, manager, &quot;Informal&quot;, &quot;Development&quot;,</span>
+                &quot;Work on improving your communication in team meetings. Share your ideas more openly.&quot;,
+<span class="nc" id="L43">                3, &quot;Attend communication workshop next month&quot;, LocalDate.of(2024, 5, 15),</span>
+<span class="nc" id="L44">                &quot;SHARED&quot;, LocalDate.now(), LocalDate.now()</span>
+            ));
+            
+<span class="nc" id="L47">            nextId = 3L;</span>
+        }
+<span class="nc" id="L49">    }</span>
+    
+    public ManagerFeedback save(ManagerFeedback feedback) {
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (feedback.getId() == null) {</span>
+<span class="nc" id="L53">            feedback.setId(nextId++);</span>
+<span class="nc" id="L54">            feedback.setCreatedAt(LocalDate.now());</span>
+        }
+<span class="nc" id="L56">        feedback.setUpdatedAt(LocalDate.now());</span>
+<span class="nc" id="L57">        feedbacks.put(feedback.getId(), feedback);</span>
+<span class="nc" id="L58">        return feedback;</span>
+    }
+    
+    public Optional&lt;ManagerFeedback&gt; findById(Long id) {
+<span class="nc" id="L62">        return Optional.ofNullable(feedbacks.get(id));</span>
+    }
+    
+    public List&lt;ManagerFeedback&gt; findByEmployee(Employee employee) {
+<span class="nc" id="L66">        return feedbacks.values().stream()</span>
+<span class="nc" id="L67">            .filter(f -&gt; f.getEmployee().getId().equals(employee.getId()))</span>
+<span class="nc" id="L68">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedback&gt; findByProvidedBy(Employee manager) {
+<span class="nc" id="L72">        return feedbacks.values().stream()</span>
+<span class="nc" id="L73">            .filter(f -&gt; f.getProvidedBy().getId().equals(manager.getId()))</span>
+<span class="nc" id="L74">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedback&gt; findByStatus(String status) {
+<span class="nc" id="L78">        return feedbacks.values().stream()</span>
+<span class="nc" id="L79">            .filter(f -&gt; f.getStatus().equalsIgnoreCase(status))</span>
+<span class="nc" id="L80">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedback&gt; findByFeedbackType(String type) {
+<span class="nc" id="L84">        return feedbacks.values().stream()</span>
+<span class="nc" id="L85">            .filter(f -&gt; f.getFeedbackType().equalsIgnoreCase(type))</span>
+<span class="nc" id="L86">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedback&gt; findByEmployeeAndCategory(Employee employee, String category) {
+<span class="nc" id="L90">        return feedbacks.values().stream()</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">            .filter(f -&gt; f.getEmployee().getId().equals(employee.getId()) &amp;&amp;</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">                        f.getFeedbackCategory().equalsIgnoreCase(category))</span>
+<span class="nc" id="L93">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedback&gt; findAll() {
+<span class="nc" id="L97">        return new ArrayList&lt;&gt;(feedbacks.values());</span>
+    }
+    
+    public void delete(ManagerFeedback feedback) {
+<span class="nc" id="L101">        feedbacks.remove(feedback.getId());</span>
+<span class="nc" id="L102">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

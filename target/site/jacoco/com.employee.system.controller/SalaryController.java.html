@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SalaryController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.controller</a> &gt; <span class="el_source">SalaryController.java</span></div><h1>SalaryController.java</h1><pre class="source lang-java linenums">package com.employee.system.controller;
+
+import com.employee.system.dto.SalaryDTO;
+import com.employee.system.service.SalaryService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/salary&quot;)
+@RequiredArgsConstructor
+@CrossOrigin(origins = &quot;*&quot;)
+public class SalaryController {
+    
+    private final SalaryService salaryService;
+    
+    // Add/Create Salary
+    @PostMapping
+    public ResponseEntity&lt;SalaryDTO&gt; addSalary(@RequestBody SalaryDTO salaryDTO) {
+<span class="nc" id="L24">        SalaryDTO createdSalary = salaryService.addSalary(salaryDTO);</span>
+<span class="nc" id="L25">        return ResponseEntity.status(HttpStatus.CREATED).body(createdSalary);</span>
+    }
+    
+    // Get Salary by ID
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;SalaryDTO&gt; getSalaryById(@PathVariable Long id) {
+<span class="nc" id="L31">        SalaryDTO salary = salaryService.getSalaryById(id);</span>
+<span class="nc" id="L32">        return ResponseEntity.ok(salary);</span>
+    }
+    
+    // Get Salary for Employee and Month/Year
+    @GetMapping(&quot;/employee/{employeeId}/month&quot;)
+    public ResponseEntity&lt;SalaryDTO&gt; getSalaryByEmployeeAndMonth(
+        @PathVariable Long employeeId,
+        @RequestParam Integer month,
+        @RequestParam Integer year
+    ) {
+<span class="nc" id="L42">        SalaryDTO salary = salaryService.getSalaryByEmployeeAndMonth(employeeId, month, year);</span>
+<span class="nc" id="L43">        return ResponseEntity.ok(salary);</span>
+    }
+    
+    // Get All Salary Records for Employee
+    @GetMapping(&quot;/employee/{employeeId}&quot;)
+    public ResponseEntity&lt;List&lt;SalaryDTO&gt;&gt; getSalaryByEmployee(@PathVariable Long employeeId) {
+<span class="nc" id="L49">        List&lt;SalaryDTO&gt; salaryList = salaryService.getSalaryByEmployee(employeeId);</span>
+<span class="nc" id="L50">        return ResponseEntity.ok(salaryList);</span>
+    }
+    
+    // Get Annual Salary for Employee
+    @GetMapping(&quot;/employee/{employeeId}/annual&quot;)
+    public ResponseEntity&lt;List&lt;SalaryDTO&gt;&gt; getAnnualSalary(
+        @PathVariable Long employeeId,
+        @RequestParam Integer year
+    ) {
+<span class="nc" id="L59">        List&lt;SalaryDTO&gt; salaryList = salaryService.getAnnualSalary(employeeId, year);</span>
+<span class="nc" id="L60">        return ResponseEntity.ok(salaryList);</span>
+    }
+    
+    // Get All Pending Salaries
+    @GetMapping(&quot;/pending&quot;)
+    public ResponseEntity&lt;List&lt;SalaryDTO&gt;&gt; getPendingSalaries() {
+<span class="nc" id="L66">        List&lt;SalaryDTO&gt; salaryList = salaryService.getPendingSalaries();</span>
+<span class="nc" id="L67">        return ResponseEntity.ok(salaryList);</span>
+    }
+    
+    // Get All Paid Salaries
+    @GetMapping(&quot;/paid&quot;)
+    public ResponseEntity&lt;List&lt;SalaryDTO&gt;&gt; getPaidSalaries() {
+<span class="nc" id="L73">        List&lt;SalaryDTO&gt; salaryList = salaryService.getPaidSalaries();</span>
+<span class="nc" id="L74">        return ResponseEntity.ok(salaryList);</span>
+    }
+    
+    // Update Salary
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;SalaryDTO&gt; updateSalary(
+        @PathVariable Long id,
+        @RequestBody SalaryDTO salaryDTO
+    ) {
+<span class="nc" id="L83">        SalaryDTO updatedSalary = salaryService.updateSalary(id, salaryDTO);</span>
+<span class="nc" id="L84">        return ResponseEntity.ok(updatedSalary);</span>
+    }
+    
+    // Process Payment
+    @PatchMapping(&quot;/{id}/pay&quot;)
+    public ResponseEntity&lt;SalaryDTO&gt; processPayment(@PathVariable Long id) {
+<span class="nc" id="L90">        SalaryDTO updatedSalary = salaryService.processPayment(id);</span>
+<span class="nc" id="L91">        return ResponseEntity.ok(updatedSalary);</span>
+    }
+    
+    // Delete Salary
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteSalary(@PathVariable Long id) {
+<span class="nc" id="L97">        salaryService.deleteSalary(id);</span>
+<span class="nc" id="L98">        return ResponseEntity.noContent().build();</span>
+    }
+    
+    // Get Total Paid Salaries
+    @GetMapping(&quot;/stats/total-paid&quot;)
+    public ResponseEntity&lt;BigDecimal&gt; getTotalPaidSalaries() {
+<span class="nc" id="L104">        BigDecimal total = salaryService.getTotalPaidSalaries();</span>
+<span class="nc" id="L105">        return ResponseEntity.ok(total);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

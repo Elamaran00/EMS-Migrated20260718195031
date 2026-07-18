@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmployeeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.controller</a> &gt; <span class="el_source">EmployeeController.java</span></div><h1>EmployeeController.java</h1><pre class="source lang-java linenums">package com.employee.system.controller;
+
+import com.employee.system.dto.EmployeeDTO;
+import com.employee.system.service.EmployeeService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/employees&quot;)
+@RequiredArgsConstructor
+@CrossOrigin(origins = &quot;*&quot;)
+public class EmployeeController {
+    
+    private final EmployeeService employeeService;
+    
+    // Create Employee
+    @PostMapping
+    public ResponseEntity&lt;EmployeeDTO&gt; createEmployee(@RequestBody EmployeeDTO employeeDTO) {
+<span class="nc" id="L23">        EmployeeDTO createdEmployee = employeeService.createEmployee(employeeDTO);</span>
+<span class="nc" id="L24">        return ResponseEntity.status(HttpStatus.CREATED).body(createdEmployee);</span>
+    }
+    
+    // Get Employee by ID
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EmployeeDTO&gt; getEmployeeById(@PathVariable Long id) {
+<span class="nc" id="L30">        EmployeeDTO employee = employeeService.getEmployeeById(id);</span>
+<span class="nc" id="L31">        return ResponseEntity.ok(employee);</span>
+    }
+    
+    // Get Employee by Employee ID
+    @GetMapping(&quot;/emp/{employeeId}&quot;)
+    public ResponseEntity&lt;EmployeeDTO&gt; getEmployeeByEmployeeId(@PathVariable String employeeId) {
+<span class="nc" id="L37">        EmployeeDTO employee = employeeService.getEmployeeByEmployeeId(employeeId);</span>
+<span class="nc" id="L38">        return ResponseEntity.ok(employee);</span>
+    }
+    
+    // Get All Employees
+    @GetMapping
+    public ResponseEntity&lt;List&lt;EmployeeDTO&gt;&gt; getAllEmployees() {
+<span class="nc" id="L44">        List&lt;EmployeeDTO&gt; employees = employeeService.getAllEmployees();</span>
+<span class="nc" id="L45">        return ResponseEntity.ok(employees);</span>
+    }
+    
+    // Get Employees by Department
+    @GetMapping(&quot;/department/{department}&quot;)
+    public ResponseEntity&lt;List&lt;EmployeeDTO&gt;&gt; getEmployeesByDepartment(@PathVariable String department) {
+<span class="nc" id="L51">        List&lt;EmployeeDTO&gt; employees = employeeService.getEmployeesByDepartment(department);</span>
+<span class="nc" id="L52">        return ResponseEntity.ok(employees);</span>
+    }
+    
+    // Get Employees by Designation
+    @GetMapping(&quot;/designation/{designation}&quot;)
+    public ResponseEntity&lt;List&lt;EmployeeDTO&gt;&gt; getEmployeesByDesignation(@PathVariable String designation) {
+<span class="nc" id="L58">        List&lt;EmployeeDTO&gt; employees = employeeService.getEmployeesByDesignation(designation);</span>
+<span class="nc" id="L59">        return ResponseEntity.ok(employees);</span>
+    }
+    
+    // Search Employees by Name
+    @GetMapping(&quot;/search&quot;)
+    public ResponseEntity&lt;List&lt;EmployeeDTO&gt;&gt; searchEmployeesByName(@RequestParam String name) {
+<span class="nc" id="L65">        List&lt;EmployeeDTO&gt; employees = employeeService.searchEmployeesByName(name);</span>
+<span class="nc" id="L66">        return ResponseEntity.ok(employees);</span>
+    }
+    
+    // Update Employee
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EmployeeDTO&gt; updateEmployee(@PathVariable Long id, @RequestBody EmployeeDTO employeeDTO) {
+<span class="nc" id="L72">        EmployeeDTO updatedEmployee = employeeService.updateEmployee(id, employeeDTO);</span>
+<span class="nc" id="L73">        return ResponseEntity.ok(updatedEmployee);</span>
+    }
+    
+    // Change Employee Status
+    @PatchMapping(&quot;/{id}/status&quot;)
+    public ResponseEntity&lt;EmployeeDTO&gt; changeEmployeeStatus(
+        @PathVariable Long id,
+        @RequestParam String status
+    ) {
+<span class="nc" id="L82">        EmployeeDTO updatedEmployee = employeeService.changeEmployeeStatus(id, status);</span>
+<span class="nc" id="L83">        return ResponseEntity.ok(updatedEmployee);</span>
+    }
+    
+    // Delete Employee
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteEmployee(@PathVariable Long id) {
+<span class="nc" id="L89">        employeeService.deleteEmployee(id);</span>
+<span class="nc" id="L90">        return ResponseEntity.noContent().build();</span>
+    }
+    
+    // Get Active Employees Count
+    @GetMapping(&quot;/stats/active-count&quot;)
+    public ResponseEntity&lt;Long&gt; getActiveEmployeesCount() {
+<span class="nc" id="L96">        long count = employeeService.getActiveEmployeesCount();</span>
+<span class="nc" id="L97">        return ResponseEntity.ok(count);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

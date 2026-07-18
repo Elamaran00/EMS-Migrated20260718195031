@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SalaryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.service</a> &gt; <span class="el_source">SalaryService.java</span></div><h1>SalaryService.java</h1><pre class="source lang-java linenums">package com.employee.system.service;
+
+import com.employee.system.dto.SalaryDTO;
+import com.employee.system.entity.Employee;
+import com.employee.system.entity.Salary;
+import com.employee.system.repository.EmployeeRepository;
+import com.employee.system.repository.SalaryRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class SalaryService {
+    
+    private final SalaryRepository salaryRepository;
+    private final EmployeeRepository employeeRepository;
+    
+    // Create/Add Salary
+    public SalaryDTO addSalary(SalaryDTO salaryDTO) {
+<span class="nc" id="L26">        Employee employee = employeeRepository.findById(salaryDTO.getEmployeeId())</span>
+<span class="nc" id="L27">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + salaryDTO.getEmployeeId()));</span>
+        
+<span class="nc" id="L29">        Salary salary = new Salary();</span>
+<span class="nc" id="L30">        salary.setEmployee(employee);</span>
+<span class="nc" id="L31">        salary.setSalaryMonth(salaryDTO.getSalaryMonth());</span>
+<span class="nc" id="L32">        salary.setSalaryYear(salaryDTO.getSalaryYear());</span>
+<span class="nc" id="L33">        salary.setBaseSalary(salaryDTO.getBaseSalary());</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        salary.setDearnessAllowance(salaryDTO.getDearnessAllowance() != null ? salaryDTO.getDearnessAllowance() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        salary.setHouseRentAllowance(salaryDTO.getHouseRentAllowance() != null ? salaryDTO.getHouseRentAllowance() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        salary.setOtherAllowances(salaryDTO.getOtherAllowances() != null ? salaryDTO.getOtherAllowances() : BigDecimal.ZERO);</span>
+        
+        // Calculate total allowances
+<span class="nc" id="L39">        BigDecimal totalAllowances = salary.getDearnessAllowance()</span>
+<span class="nc" id="L40">            .add(salary.getHouseRentAllowance())</span>
+<span class="nc" id="L41">            .add(salary.getOtherAllowances());</span>
+<span class="nc" id="L42">        salary.setTotalAllowances(totalAllowances);</span>
+        
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        salary.setIncomeTax(salaryDTO.getIncomeTax() != null ? salaryDTO.getIncomeTax() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        salary.setProvidentFund(salaryDTO.getProvidentFund() != null ? salaryDTO.getProvidentFund() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        salary.setOtherDeductions(salaryDTO.getOtherDeductions() != null ? salaryDTO.getOtherDeductions() : BigDecimal.ZERO);</span>
+        
+        // Calculate total deductions
+<span class="nc" id="L49">        BigDecimal totalDeductions = salary.getIncomeTax()</span>
+<span class="nc" id="L50">            .add(salary.getProvidentFund())</span>
+<span class="nc" id="L51">            .add(salary.getOtherDeductions());</span>
+<span class="nc" id="L52">        salary.setTotalDeductions(totalDeductions);</span>
+        
+        // Calculate net salary
+<span class="nc" id="L55">        BigDecimal netSalary = salary.getBaseSalary()</span>
+<span class="nc" id="L56">            .add(totalAllowances)</span>
+<span class="nc" id="L57">            .subtract(totalDeductions);</span>
+<span class="nc" id="L58">        salary.setNetSalary(netSalary);</span>
+        
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        salary.setPaymentStatus(salaryDTO.getPaymentStatus() != null ? salaryDTO.getPaymentStatus() : &quot;PENDING&quot;);</span>
+<span class="nc" id="L61">        salary.setPaymentDate(salaryDTO.getPaymentDate());</span>
+<span class="nc" id="L62">        salary.setRemarks(salaryDTO.getRemarks());</span>
+        
+<span class="nc" id="L64">        Salary savedSalary = salaryRepository.save(salary);</span>
+<span class="nc" id="L65">        return convertToDTO(savedSalary);</span>
+    }
+    
+    // Get Salary by ID
+    public SalaryDTO getSalaryById(Long id) {
+<span class="nc" id="L70">        Salary salary = salaryRepository.findById(id)</span>
+<span class="nc" id="L71">            .orElseThrow(() -&gt; new RuntimeException(&quot;Salary not found with id: &quot; + id));</span>
+<span class="nc" id="L72">        return convertToDTO(salary);</span>
+    }
+    
+    // Get Salary for Employee and Month/Year
+    public SalaryDTO getSalaryByEmployeeAndMonth(Long employeeId, Integer month, Integer year) {
+<span class="nc" id="L77">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L78">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L80">        Salary salary = salaryRepository.findByEmployeeAndSalaryMonthAndSalaryYear(employee, month, year)</span>
+<span class="nc" id="L81">            .orElseThrow(() -&gt; new RuntimeException(&quot;Salary not found for employee for month: &quot; + month + &quot; and year: &quot; + year));</span>
+<span class="nc" id="L82">        return convertToDTO(salary);</span>
+    }
+    
+    // Get All Salary Records for Employee
+    public List&lt;SalaryDTO&gt; getSalaryByEmployee(Long employeeId) {
+<span class="nc" id="L87">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L88">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L90">        return salaryRepository.findByEmployee(employee)</span>
+<span class="nc" id="L91">            .stream()</span>
+<span class="nc" id="L92">            .map(this::convertToDTO)</span>
+<span class="nc" id="L93">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get Annual Salary for Employee
+    public List&lt;SalaryDTO&gt; getAnnualSalary(Long employeeId, Integer year) {
+<span class="nc" id="L98">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L99">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L101">        return salaryRepository.findByEmployeeAndSalaryYear(employee, year)</span>
+<span class="nc" id="L102">            .stream()</span>
+<span class="nc" id="L103">            .map(this::convertToDTO)</span>
+<span class="nc" id="L104">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get All Pending Salaries
+    public List&lt;SalaryDTO&gt; getPendingSalaries() {
+<span class="nc" id="L109">        return salaryRepository.findByPaymentStatus(&quot;PENDING&quot;)</span>
+<span class="nc" id="L110">            .stream()</span>
+<span class="nc" id="L111">            .map(this::convertToDTO)</span>
+<span class="nc" id="L112">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get All Paid Salaries
+    public List&lt;SalaryDTO&gt; getPaidSalaries() {
+<span class="nc" id="L117">        return salaryRepository.findByPaymentStatus(&quot;PAID&quot;)</span>
+<span class="nc" id="L118">            .stream()</span>
+<span class="nc" id="L119">            .map(this::convertToDTO)</span>
+<span class="nc" id="L120">            .collect(Collectors.toList());</span>
+    }
+    
+    // Update Salary
+    public SalaryDTO updateSalary(Long id, SalaryDTO salaryDTO) {
+<span class="nc" id="L125">        Salary salary = salaryRepository.findById(id)</span>
+<span class="nc" id="L126">            .orElseThrow(() -&gt; new RuntimeException(&quot;Salary not found with id: &quot; + id));</span>
+        
+<span class="nc" id="L128">        salary.setBaseSalary(salaryDTO.getBaseSalary());</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        salary.setDearnessAllowance(salaryDTO.getDearnessAllowance() != null ? salaryDTO.getDearnessAllowance() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        salary.setHouseRentAllowance(salaryDTO.getHouseRentAllowance() != null ? salaryDTO.getHouseRentAllowance() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">        salary.setOtherAllowances(salaryDTO.getOtherAllowances() != null ? salaryDTO.getOtherAllowances() : BigDecimal.ZERO);</span>
+        
+<span class="nc" id="L133">        BigDecimal totalAllowances = salary.getDearnessAllowance()</span>
+<span class="nc" id="L134">            .add(salary.getHouseRentAllowance())</span>
+<span class="nc" id="L135">            .add(salary.getOtherAllowances());</span>
+<span class="nc" id="L136">        salary.setTotalAllowances(totalAllowances);</span>
+        
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        salary.setIncomeTax(salaryDTO.getIncomeTax() != null ? salaryDTO.getIncomeTax() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">        salary.setProvidentFund(salaryDTO.getProvidentFund() != null ? salaryDTO.getProvidentFund() : BigDecimal.ZERO);</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        salary.setOtherDeductions(salaryDTO.getOtherDeductions() != null ? salaryDTO.getOtherDeductions() : BigDecimal.ZERO);</span>
+        
+<span class="nc" id="L142">        BigDecimal totalDeductions = salary.getIncomeTax()</span>
+<span class="nc" id="L143">            .add(salary.getProvidentFund())</span>
+<span class="nc" id="L144">            .add(salary.getOtherDeductions());</span>
+<span class="nc" id="L145">        salary.setTotalDeductions(totalDeductions);</span>
+        
+<span class="nc" id="L147">        BigDecimal netSalary = salary.getBaseSalary()</span>
+<span class="nc" id="L148">            .add(totalAllowances)</span>
+<span class="nc" id="L149">            .subtract(totalDeductions);</span>
+<span class="nc" id="L150">        salary.setNetSalary(netSalary);</span>
+        
+<span class="nc" id="L152">        salary.setPaymentStatus(salaryDTO.getPaymentStatus());</span>
+<span class="nc" id="L153">        salary.setPaymentDate(salaryDTO.getPaymentDate());</span>
+<span class="nc" id="L154">        salary.setRemarks(salaryDTO.getRemarks());</span>
+        
+<span class="nc" id="L156">        Salary updatedSalary = salaryRepository.save(salary);</span>
+<span class="nc" id="L157">        return convertToDTO(updatedSalary);</span>
+    }
+    
+    // Process Payment
+    public SalaryDTO processPayment(Long id) {
+<span class="nc" id="L162">        Salary salary = salaryRepository.findById(id)</span>
+<span class="nc" id="L163">            .orElseThrow(() -&gt; new RuntimeException(&quot;Salary not found with id: &quot; + id));</span>
+        
+<span class="nc" id="L165">        salary.setPaymentStatus(&quot;PAID&quot;);</span>
+<span class="nc" id="L166">        salary.setPaymentDate(java.time.LocalDate.now());</span>
+<span class="nc" id="L167">        Salary updatedSalary = salaryRepository.save(salary);</span>
+<span class="nc" id="L168">        return convertToDTO(updatedSalary);</span>
+    }
+    
+    // Delete Salary
+    public void deleteSalary(Long id) {
+<span class="nc" id="L173">        Salary salary = salaryRepository.findById(id)</span>
+<span class="nc" id="L174">            .orElseThrow(() -&gt; new RuntimeException(&quot;Salary not found with id: &quot; + id));</span>
+<span class="nc" id="L175">        salaryRepository.delete(salary);</span>
+<span class="nc" id="L176">    }</span>
+    
+    // Get Total Paid Salaries
+    public BigDecimal getTotalPaidSalaries() {
+<span class="nc" id="L180">        BigDecimal total = salaryRepository.getTotalPaidSalaries();</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">        return total != null ? total : BigDecimal.ZERO;</span>
+    }
+    
+    // Helper method to convert Entity to DTO
+    private SalaryDTO convertToDTO(Salary salary) {
+<span class="nc" id="L186">        SalaryDTO dto = new SalaryDTO();</span>
+<span class="nc" id="L187">        dto.setId(salary.getId());</span>
+<span class="nc" id="L188">        dto.setEmployeeId(salary.getEmployee().getId());</span>
+<span class="nc" id="L189">        dto.setEmployeeName(salary.getEmployee().getFirstName() + &quot; &quot; + salary.getEmployee().getLastName());</span>
+<span class="nc" id="L190">        dto.setSalaryMonth(salary.getSalaryMonth());</span>
+<span class="nc" id="L191">        dto.setSalaryYear(salary.getSalaryYear());</span>
+<span class="nc" id="L192">        dto.setBaseSalary(salary.getBaseSalary());</span>
+<span class="nc" id="L193">        dto.setDearnessAllowance(salary.getDearnessAllowance());</span>
+<span class="nc" id="L194">        dto.setHouseRentAllowance(salary.getHouseRentAllowance());</span>
+<span class="nc" id="L195">        dto.setOtherAllowances(salary.getOtherAllowances());</span>
+<span class="nc" id="L196">        dto.setTotalAllowances(salary.getTotalAllowances());</span>
+<span class="nc" id="L197">        dto.setIncomeTax(salary.getIncomeTax());</span>
+<span class="nc" id="L198">        dto.setProvidentFund(salary.getProvidentFund());</span>
+<span class="nc" id="L199">        dto.setOtherDeductions(salary.getOtherDeductions());</span>
+<span class="nc" id="L200">        dto.setTotalDeductions(salary.getTotalDeductions());</span>
+<span class="nc" id="L201">        dto.setNetSalary(salary.getNetSalary());</span>
+<span class="nc" id="L202">        dto.setPaymentStatus(salary.getPaymentStatus());</span>
+<span class="nc" id="L203">        dto.setPaymentDate(salary.getPaymentDate());</span>
+<span class="nc" id="L204">        dto.setRemarks(salary.getRemarks());</span>
+<span class="nc" id="L205">        dto.setCreatedAt(salary.getCreatedAt());</span>
+<span class="nc" id="L206">        dto.setUpdatedAt(salary.getUpdatedAt());</span>
+<span class="nc" id="L207">        return dto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

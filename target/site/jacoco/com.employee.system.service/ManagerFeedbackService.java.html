@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManagerFeedbackService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.service</a> &gt; <span class="el_source">ManagerFeedbackService.java</span></div><h1>ManagerFeedbackService.java</h1><pre class="source lang-java linenums">package com.employee.system.service;
+
+import com.employee.system.dto.ManagerFeedbackDTO;
+import com.employee.system.entity.Employee;
+import com.employee.system.entity.ManagerFeedback;
+import com.employee.system.repository.EmployeeRepository;
+import com.employee.system.repository.ManagerFeedbackRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ManagerFeedbackService {
+    
+    private final ManagerFeedbackRepository feedbackRepository;
+    private final EmployeeRepository employeeRepository;
+    
+    public ManagerFeedbackDTO provideFeedback(ManagerFeedbackDTO feedbackDTO) {
+<span class="nc" id="L25">        Employee employee = employeeRepository.findById(feedbackDTO.getEmployeeId())</span>
+<span class="nc" id="L26">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + feedbackDTO.getEmployeeId()));</span>
+        
+<span class="nc" id="L28">        Employee manager = employeeRepository.findById(feedbackDTO.getProvidedById())</span>
+<span class="nc" id="L29">            .orElseThrow(() -&gt; new RuntimeException(&quot;Manager not found with id: &quot; + feedbackDTO.getProvidedById()));</span>
+        
+<span class="nc" id="L31">        ManagerFeedback feedback = new ManagerFeedback();</span>
+<span class="nc" id="L32">        feedback.setEmployee(employee);</span>
+<span class="nc" id="L33">        feedback.setProvidedBy(manager);</span>
+<span class="nc" id="L34">        feedback.setFeedbackType(feedbackDTO.getFeedbackType());</span>
+<span class="nc" id="L35">        feedback.setFeedbackCategory(feedbackDTO.getFeedbackCategory());</span>
+<span class="nc" id="L36">        feedback.setFeedbackText(feedbackDTO.getFeedbackText());</span>
+<span class="nc" id="L37">        feedback.setRating(feedbackDTO.getRating());</span>
+<span class="nc" id="L38">        feedback.setActionItems(feedbackDTO.getActionItems());</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        feedback.setFeedbackDate(feedbackDTO.getFeedbackDate() != null ? feedbackDTO.getFeedbackDate() : LocalDate.now());</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        feedback.setStatus(feedbackDTO.getStatus() != null ? feedbackDTO.getStatus() : &quot;DRAFT&quot;);</span>
+        
+<span class="nc" id="L42">        ManagerFeedback savedFeedback = feedbackRepository.save(feedback);</span>
+<span class="nc" id="L43">        return convertToDTO(savedFeedback);</span>
+    }
+    
+    public ManagerFeedbackDTO getFeedbackById(Long id) {
+<span class="nc" id="L47">        ManagerFeedback feedback = feedbackRepository.findById(id)</span>
+<span class="nc" id="L48">            .orElseThrow(() -&gt; new RuntimeException(&quot;Manager feedback not found with id: &quot; + id));</span>
+<span class="nc" id="L49">        return convertToDTO(feedback);</span>
+    }
+    
+    public List&lt;ManagerFeedbackDTO&gt; getFeedbackByEmployee(Long employeeId) {
+<span class="nc" id="L53">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L54">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L56">        return feedbackRepository.findByEmployee(employee)</span>
+<span class="nc" id="L57">            .stream()</span>
+<span class="nc" id="L58">            .map(this::convertToDTO)</span>
+<span class="nc" id="L59">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedbackDTO&gt; getFeedbackByManager(Long managerId) {
+<span class="nc" id="L63">        Employee manager = employeeRepository.findById(managerId)</span>
+<span class="nc" id="L64">            .orElseThrow(() -&gt; new RuntimeException(&quot;Manager not found with id: &quot; + managerId));</span>
+        
+<span class="nc" id="L66">        return feedbackRepository.findByProvidedBy(manager)</span>
+<span class="nc" id="L67">            .stream()</span>
+<span class="nc" id="L68">            .map(this::convertToDTO)</span>
+<span class="nc" id="L69">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedbackDTO&gt; getFeedbackByType(String type) {
+<span class="nc" id="L73">        return feedbackRepository.findByFeedbackType(type)</span>
+<span class="nc" id="L74">            .stream()</span>
+<span class="nc" id="L75">            .map(this::convertToDTO)</span>
+<span class="nc" id="L76">            .collect(Collectors.toList());</span>
+    }
+    
+    public List&lt;ManagerFeedbackDTO&gt; getFeedbackByCategory(Long employeeId, String category) {
+<span class="nc" id="L80">        Employee employee = employeeRepository.findById(employeeId)</span>
+<span class="nc" id="L81">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + employeeId));</span>
+        
+<span class="nc" id="L83">        return feedbackRepository.findByEmployeeAndCategory(employee, category)</span>
+<span class="nc" id="L84">            .stream()</span>
+<span class="nc" id="L85">            .map(this::convertToDTO)</span>
+<span class="nc" id="L86">            .collect(Collectors.toList());</span>
+    }
+    
+    public ManagerFeedbackDTO updateFeedback(Long id, ManagerFeedbackDTO feedbackDTO) {
+<span class="nc" id="L90">        ManagerFeedback feedback = feedbackRepository.findById(id)</span>
+<span class="nc" id="L91">            .orElseThrow(() -&gt; new RuntimeException(&quot;Manager feedback not found with id: &quot; + id));</span>
+        
+<span class="nc" id="L93">        feedback.setFeedbackType(feedbackDTO.getFeedbackType());</span>
+<span class="nc" id="L94">        feedback.setFeedbackCategory(feedbackDTO.getFeedbackCategory());</span>
+<span class="nc" id="L95">        feedback.setFeedbackText(feedbackDTO.getFeedbackText());</span>
+<span class="nc" id="L96">        feedback.setRating(feedbackDTO.getRating());</span>
+<span class="nc" id="L97">        feedback.setActionItems(feedbackDTO.getActionItems());</span>
+<span class="nc" id="L98">        feedback.setStatus(feedbackDTO.getStatus());</span>
+        
+<span class="nc" id="L100">        ManagerFeedback updatedFeedback = feedbackRepository.save(feedback);</span>
+<span class="nc" id="L101">        return convertToDTO(updatedFeedback);</span>
+    }
+    
+    public void deleteFeedback(Long id) {
+<span class="nc" id="L105">        ManagerFeedback feedback = feedbackRepository.findById(id)</span>
+<span class="nc" id="L106">            .orElseThrow(() -&gt; new RuntimeException(&quot;Manager feedback not found with id: &quot; + id));</span>
+<span class="nc" id="L107">        feedbackRepository.delete(feedback);</span>
+<span class="nc" id="L108">    }</span>
+    
+    private ManagerFeedbackDTO convertToDTO(ManagerFeedback feedback) {
+<span class="nc" id="L111">        ManagerFeedbackDTO dto = new ManagerFeedbackDTO();</span>
+<span class="nc" id="L112">        dto.setId(feedback.getId());</span>
+<span class="nc" id="L113">        dto.setEmployeeId(feedback.getEmployee().getId());</span>
+<span class="nc" id="L114">        dto.setEmployeeName(feedback.getEmployee().getFirstName() + &quot; &quot; + feedback.getEmployee().getLastName());</span>
+<span class="nc" id="L115">        dto.setProvidedById(feedback.getProvidedBy().getId());</span>
+<span class="nc" id="L116">        dto.setProvidedByName(feedback.getProvidedBy().getFirstName() + &quot; &quot; + feedback.getProvidedBy().getLastName());</span>
+<span class="nc" id="L117">        dto.setFeedbackType(feedback.getFeedbackType());</span>
+<span class="nc" id="L118">        dto.setFeedbackCategory(feedback.getFeedbackCategory());</span>
+<span class="nc" id="L119">        dto.setFeedbackText(feedback.getFeedbackText());</span>
+<span class="nc" id="L120">        dto.setRating(feedback.getRating());</span>
+<span class="nc" id="L121">        dto.setActionItems(feedback.getActionItems());</span>
+<span class="nc" id="L122">        dto.setFeedbackDate(feedback.getFeedbackDate());</span>
+<span class="nc" id="L123">        dto.setStatus(feedback.getStatus());</span>
+<span class="nc" id="L124">        dto.setCreatedAt(feedback.getCreatedAt());</span>
+<span class="nc" id="L125">        dto.setUpdatedAt(feedback.getUpdatedAt());</span>
+<span class="nc" id="L126">        return dto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

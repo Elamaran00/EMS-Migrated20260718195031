@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmployeeService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.employee.system.service</a> &gt; <span class="el_source">EmployeeService.java</span></div><h1>EmployeeService.java</h1><pre class="source lang-java linenums">package com.employee.system.service;
+
+import com.employee.system.dto.EmployeeDTO;
+import com.employee.system.entity.Employee;
+import com.employee.system.repository.EmployeeRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class EmployeeService {
+    
+    private final EmployeeRepository employeeRepository;
+    
+    // Create Employee
+    public EmployeeDTO createEmployee(EmployeeDTO employeeDTO) {
+<span class="nc" id="L23">        Employee employee = new Employee();</span>
+<span class="nc" id="L24">        employee.setEmployeeId(employeeDTO.getEmployeeId());</span>
+<span class="nc" id="L25">        employee.setFirstName(employeeDTO.getFirstName());</span>
+<span class="nc" id="L26">        employee.setLastName(employeeDTO.getLastName());</span>
+<span class="nc" id="L27">        employee.setEmail(employeeDTO.getEmail());</span>
+<span class="nc" id="L28">        employee.setPhoneNumber(employeeDTO.getPhoneNumber());</span>
+<span class="nc" id="L29">        employee.setDepartment(employeeDTO.getDepartment());</span>
+<span class="nc" id="L30">        employee.setDesignation(employeeDTO.getDesignation());</span>
+<span class="nc" id="L31">        employee.setDateOfJoining(employeeDTO.getDateOfJoining());</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        employee.setStatus(employeeDTO.getStatus() != null ? employeeDTO.getStatus() : &quot;ACTIVE&quot;);</span>
+<span class="nc" id="L33">        employee.setAddress(employeeDTO.getAddress());</span>
+<span class="nc" id="L34">        employee.setDateOfBirth(employeeDTO.getDateOfBirth());</span>
+<span class="nc" id="L35">        employee.setGender(employeeDTO.getGender());</span>
+        
+<span class="nc" id="L37">        Employee savedEmployee = employeeRepository.save(employee);</span>
+<span class="nc" id="L38">        return convertToDTO(savedEmployee);</span>
+    }
+    
+    // Get Employee by ID
+    public EmployeeDTO getEmployeeById(Long id) {
+<span class="nc" id="L43">        Employee employee = employeeRepository.findById(id)</span>
+<span class="nc" id="L44">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + id));</span>
+<span class="nc" id="L45">        return convertToDTO(employee);</span>
+    }
+    
+    // Get Employee by Employee ID
+    public EmployeeDTO getEmployeeByEmployeeId(String employeeId) {
+<span class="nc" id="L50">        Employee employee = employeeRepository.findByEmployeeId(employeeId)</span>
+<span class="nc" id="L51">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with employee id: &quot; + employeeId));</span>
+<span class="nc" id="L52">        return convertToDTO(employee);</span>
+    }
+    
+    // Get All Employees
+    public List&lt;EmployeeDTO&gt; getAllEmployees() {
+<span class="nc" id="L57">        return employeeRepository.findAll()</span>
+<span class="nc" id="L58">            .stream()</span>
+<span class="nc" id="L59">            .map(this::convertToDTO)</span>
+<span class="nc" id="L60">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get Employees by Department
+    public List&lt;EmployeeDTO&gt; getEmployeesByDepartment(String department) {
+<span class="nc" id="L65">        return employeeRepository.findByDepartment(department)</span>
+<span class="nc" id="L66">            .stream()</span>
+<span class="nc" id="L67">            .map(this::convertToDTO)</span>
+<span class="nc" id="L68">            .collect(Collectors.toList());</span>
+    }
+    
+    // Get Employees by Designation
+    public List&lt;EmployeeDTO&gt; getEmployeesByDesignation(String designation) {
+<span class="nc" id="L73">        return employeeRepository.findByDesignation(designation)</span>
+<span class="nc" id="L74">            .stream()</span>
+<span class="nc" id="L75">            .map(this::convertToDTO)</span>
+<span class="nc" id="L76">            .collect(Collectors.toList());</span>
+    }
+    
+    // Search Employees by Name
+    public List&lt;EmployeeDTO&gt; searchEmployeesByName(String name) {
+<span class="nc" id="L81">        return employeeRepository.searchByName(name)</span>
+<span class="nc" id="L82">            .stream()</span>
+<span class="nc" id="L83">            .map(this::convertToDTO)</span>
+<span class="nc" id="L84">            .collect(Collectors.toList());</span>
+    }
+    
+    // Update Employee
+    public EmployeeDTO updateEmployee(Long id, EmployeeDTO employeeDTO) {
+<span class="nc" id="L89">        Employee employee = employeeRepository.findById(id)</span>
+<span class="nc" id="L90">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + id));</span>
+        
+<span class="nc" id="L92">        employee.setFirstName(employeeDTO.getFirstName());</span>
+<span class="nc" id="L93">        employee.setLastName(employeeDTO.getLastName());</span>
+<span class="nc" id="L94">        employee.setEmail(employeeDTO.getEmail());</span>
+<span class="nc" id="L95">        employee.setPhoneNumber(employeeDTO.getPhoneNumber());</span>
+<span class="nc" id="L96">        employee.setDepartment(employeeDTO.getDepartment());</span>
+<span class="nc" id="L97">        employee.setDesignation(employeeDTO.getDesignation());</span>
+<span class="nc" id="L98">        employee.setStatus(employeeDTO.getStatus());</span>
+<span class="nc" id="L99">        employee.setAddress(employeeDTO.getAddress());</span>
+<span class="nc" id="L100">        employee.setGender(employeeDTO.getGender());</span>
+        
+<span class="nc" id="L102">        Employee updatedEmployee = employeeRepository.save(employee);</span>
+<span class="nc" id="L103">        return convertToDTO(updatedEmployee);</span>
+    }
+    
+    // Delete Employee
+    public void deleteEmployee(Long id) {
+<span class="nc" id="L108">        Employee employee = employeeRepository.findById(id)</span>
+<span class="nc" id="L109">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + id));</span>
+<span class="nc" id="L110">        employeeRepository.delete(employee);</span>
+<span class="nc" id="L111">    }</span>
+    
+    // Get Active Employees Count
+    public long getActiveEmployeesCount() {
+<span class="nc" id="L115">        return employeeRepository.countActiveEmployees();</span>
+    }
+    
+    // Change Employee Status
+    public EmployeeDTO changeEmployeeStatus(Long id, String status) {
+<span class="nc" id="L120">        Employee employee = employeeRepository.findById(id)</span>
+<span class="nc" id="L121">            .orElseThrow(() -&gt; new RuntimeException(&quot;Employee not found with id: &quot; + id));</span>
+<span class="nc" id="L122">        employee.setStatus(status);</span>
+<span class="nc" id="L123">        Employee updatedEmployee = employeeRepository.save(employee);</span>
+<span class="nc" id="L124">        return convertToDTO(updatedEmployee);</span>
+    }
+    
+    // Helper method to convert Entity to DTO
+    private EmployeeDTO convertToDTO(Employee employee) {
+<span class="nc" id="L129">        EmployeeDTO dto = new EmployeeDTO();</span>
+<span class="nc" id="L130">        dto.setId(employee.getId());</span>
+<span class="nc" id="L131">        dto.setEmployeeId(employee.getEmployeeId());</span>
+<span class="nc" id="L132">        dto.setFirstName(employee.getFirstName());</span>
+<span class="nc" id="L133">        dto.setLastName(employee.getLastName());</span>
+<span class="nc" id="L134">        dto.setEmail(employee.getEmail());</span>
+<span class="nc" id="L135">        dto.setPhoneNumber(employee.getPhoneNumber());</span>
+<span class="nc" id="L136">        dto.setDepartment(employee.getDepartment());</span>
+<span class="nc" id="L137">        dto.setDesignation(employee.getDesignation());</span>
+<span class="nc" id="L138">        dto.setDateOfJoining(employee.getDateOfJoining());</span>
+<span class="nc" id="L139">        dto.setStatus(employee.getStatus());</span>
+<span class="nc" id="L140">        dto.setAddress(employee.getAddress());</span>
+<span class="nc" id="L141">        dto.setDateOfBirth(employee.getDateOfBirth());</span>
+<span class="nc" id="L142">        dto.setGender(employee.getGender());</span>
+<span class="nc" id="L143">        dto.setCreatedAt(employee.getCreatedAt());</span>
+<span class="nc" id="L144">        dto.setUpdatedAt(employee.getUpdatedAt());</span>
+<span class="nc" id="L145">        return dto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
